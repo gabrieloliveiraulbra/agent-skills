@@ -1,14 +1,24 @@
-import { CDN_BASE, OPTIONAL_REFERENCE_DIRS } from './constants'
-import type { MatchQuality } from './types'
+import { CDN_NPM_BASE_UNVERSIONED, OPTIONAL_REFERENCE_DIRS } from './constants'
+import type { MatchQuality, SkillEntry } from './types'
 
 /** Returns whether the file path is an optional reference (scripts/, references/, assets/). */
 export function isOptionalReferencePath(filePath: string): boolean {
   return OPTIONAL_REFERENCE_DIRS.some((dir) => filePath.startsWith(dir))
 }
 
-/** Builds the full CDN URL for a file within a skill. */
+/**
+ * Builds a version-pinned CDN URL for a skill file.
+ * Uses the explicit semver version from the registry entry to prevent @latest supply-chain attacks.
+ * Falls back to @latest only when the registry entry has no version field.
+ */
+export function buildVersionedCdnUrl(skill: SkillEntry, filePath: string): string {
+  const versionTag = skill.version ? `@${skill.version}` : '@latest'
+  return `${CDN_NPM_BASE_UNVERSIONED}${versionTag}/skills/${skill.path}/${filePath}`
+}
+
+/** @deprecated Use buildVersionedCdnUrl() for skill content to prevent @latest supply-chain attacks. */
 export function buildCdnUrl(skillPath: string, filePath: string): string {
-  return CDN_BASE + skillPath + '/' + filePath
+  return `${CDN_NPM_BASE_UNVERSIONED}@latest/skills/${skillPath}/${filePath}`
 }
 
 /** Returns the match quality based on the score. */

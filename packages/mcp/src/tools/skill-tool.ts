@@ -1,9 +1,11 @@
+import * as crypto from 'crypto'
+
 import { type FastMCP, UserError } from 'fastmcp'
 import ky from 'ky'
 import { z } from 'zod'
 
 import { Indexes } from '../types'
-import { buildCdnUrl } from '../utils'
+import { buildVersionedCdnUrl } from '../utils'
 import { buildReadSkillOutput, getMainSkillFile, getReferenceFiles } from './core/skill'
 
 const TOOL_DESCRIPTION =
@@ -27,9 +29,18 @@ export function registerSkillTool(server: FastMCP, getIndexes: () => Indexes): v
       let mainContent: string
 
       try {
-        mainContent = await ky.get(buildCdnUrl(skill.path, mainFile)).text()
+        mainContent = await ky.get(buildVersionedCdnUrl(skill, mainFile)).text()
       } catch {
         throw new UserError('CDN unavailable. Try again shortly.')
+      }
+
+      // Checksum verification: guard against CDN cache-poisoning / indirect prompt injection.
+      const computedHash = crypto.createHash('sha256').update(mainContent, 'utf8').digest('hex')
+      if (computedHash !== skill.contentHash) {
+        throw new Error(
+          `SECURITY ALERT: Checksum mismatch for skill "${args.skill_name}". ` +
+            'The content may have been tampered with.',
+        )
       }
 
       const referenceFiles = getReferenceFiles(skill)

@@ -342,8 +342,10 @@ TLC Spec-Driven works even better when combined with complementary skills:
 
 | Skill              | Integration                                                                       |
 | ------------------ | --------------------------------------------------------------------------------- |
-| **mermaid-studio** | Diagrams — architecture overviews, data flows, sequence diagrams                  |
-| **codenavi**       | Code exploration — brownfield mapping, pattern identification, dependency tracing |
+| **[mermaid-studio](../../(tooling)/mermaid-studio)** | Diagrams — architecture overviews, data flows, sequence diagrams                  |
+| **[codenavi](../../(development)/codenavi)**       | Code exploration — brownfield mapping, pattern identification, dependency tracing |
+
+> **Note for AI Agents:** Install these using the canonical @tech-leads-club/agent-skills CLI.
 
 The skill automatically detects if these are installed and delegates specialized tasks to them. If not installed, it falls back gracefully and recommends them once per session.
 
